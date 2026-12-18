@@ -85,7 +85,7 @@ print(df_long.dtypes) #Monat datetime64[us]
 #Show all rows with dots -> missing values
 dots = df_long[df_long["VPI"] == "."]
 print(dots.head(20))
-print("Number of dots:", (df_long["VPI"] == ".").sum()) #79366 dots = missing values
+print("Number of dots:", (df_long["VPI"] == ".").sum()) #79366 dots = missing values (before cleaning)
 
 #Number of dots for each year
 df_long["Jahr"]=df_long["Monat"].dt.year #extracts year from the date
@@ -93,6 +93,7 @@ dots = df_long[df_long["VPI"]=="."] #filter for all rows with "."
 dots_per_year = dots.groupby("Jahr").size() #counts all dots ine ach year 
 print("Number of dots per year:")
 print(dots_per_year) #1991-2014 -> 3300 dots, 2015-2019 -> 0 dots, 2020-2025 -> 24 dots, 2026 -> 22 dots
+
 
 #Why do some years have dots (missing values)? Is there a pattern?
 
@@ -157,6 +158,23 @@ print(
 #Replace "." with missing values NA
 df_long["VPI"] = df_long["VPI"].replace(".",pd.NA)
 
+#Are there also some missing values in the 12 main categories?
+
+#Select the 12 main categories
+main_categories = df_long[
+    df_long["Kategoriecode"].str.len() == 7
+].copy()
+
+#Count missing VPI values per main category
+missing_main_categories = (
+    main_categories.groupby(["Kategoriecode", "Kategorie"])["VPI"]
+    .apply(lambda x: x.isna().sum())
+    .sort_values(ascending=False)
+)
+
+print("\nMissing VPI values in the 12 main categories:")
+print(missing_main_categories) #0 missing values in the main categories --> no further restrictions on my data analysis
+
 #-------------------------------------------
 #6. Convert VPI column from string to float
 #-------------------------------------------
@@ -185,10 +203,10 @@ print("\nMissing category names:",
       df_long["Kategorie"].isna().sum()) #0
 
 print("\nMissing VPI values:",
-      df_long["VPI"].isna().sum()) #84127 missing values --> 44,2% of all observations (190512)
+      df_long["VPI"].isna().sum()) #84127 missing values (after cleaning) --> 44,2% of all observations (190512)
 
 #---------------------------------
-#7 Examining the COICOP-hierarchy
+#7. Examining the COICOP-hierarchy
 #---------------------------------
 #Create a table with all unique categories
 categories = (
@@ -205,4 +223,5 @@ categories["Code_Length"] = (
 print("\nNumber of categories per code length:")
 print(categories.groupby("Code_Length").size()) #7:12, 8:44, 9:110, 10:275 --> Control calculation: 12+44+110+275 = 441
 #--> the fixed prefix e.g. CC13- conists of 5 characters, therefore e.g. 7 means 5 + 2 of the hierarchy, dataset has 4 different levels of detail
+
 
