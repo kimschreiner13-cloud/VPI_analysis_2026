@@ -170,7 +170,7 @@ df_long["VPI"] = pd.to_numeric(df_long["VPI"], errors="coerce")
 
 print("\n--- DATA QUALITY CHECK ---")
 
-print("DataFrame shape:", df_long.shape)
+print("DataFrame shape:", df_long.shape) #(190512,5)
 
 print("\nData types:")
 print(df_long.dtypes) #Kategoriecode: str, Kategorie: str, Monat: datetime64[us], VPI:float64, Jahr: int32
@@ -185,6 +185,24 @@ print("\nMissing category names:",
       df_long["Kategorie"].isna().sum()) #0
 
 print("\nMissing VPI values:",
-      df_long["VPI"].isna().sum()) #84127
+      df_long["VPI"].isna().sum()) #84127 missing values --> 44,2% of all observations (190512)
 
+#---------------------------------
+#7 Examining the COICOP-hierarchy
+#---------------------------------
+#Create a table with all unique categories
+categories = (
+    df_long[["Kategoriecode", "Kategorie"]]
+    .drop_duplicates()
+    .sort_values("Kategoriecode")
+)
+
+#Count the length of each category code
+categories["Code_Length"] = (
+    categories["Kategoriecode"].str.len()
+)
+
+print("\nNumber of categories per code length:")
+print(categories.groupby("Code_Length").size()) #7:12, 8:44, 9:110, 10:275 --> Control calculation: 12+44+110+275 = 441
+#--> the fixed prefix e.g. CC13- conists of 5 characters, therefore e.g. 7 means 5 + 2 of the hierarchy, dataset has 4 different levels of detail
 
