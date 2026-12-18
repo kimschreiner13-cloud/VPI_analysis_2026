@@ -224,4 +224,17 @@ print("\nNumber of categories per code length:")
 print(categories.groupby("Code_Length").size()) #7:12, 8:44, 9:110, 10:275 --> Control calculation: 12+44+110+275 = 441
 #--> the fixed prefix e.g. CC13- conists of 5 characters, therefore e.g. 7 means 5 + 2 of the hierarchy, dataset has 4 different levels of detail
 
+#------------------------------
+#8. Saving the cleaned dataset
+#------------------------------
+df_long.to_csv(
+    "data/vpi_clean.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
 
+print("First month:", df_long["Monat"].min())
+print("Last month:", df_long["Monat"].max())
+print("Number of months:", df_long["Monat"].nunique())
