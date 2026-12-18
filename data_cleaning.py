@@ -36,6 +36,9 @@ df = df.rename(columns={
     "Unnamed: 1_level_1": "Kategorie"
 })
 
+#Dropping the 4 rows without category names (Insight from 5. Missing values and cleaning)
+df = df.dropna(subset=["Kategorie"])
+
 #----------------------------------------
 #3. Convert wide format into long format
 #----------------------------------------
@@ -75,3 +78,113 @@ df_long["Monat"] = pd.to_datetime(df_long["Monat"])
 print("date column:")
 print(df_long[["Monat", "VPI"]].head())
 print(df_long.dtypes) #Monat datetime64[us]
+
+#-------------------------------
+#5. Missing values and cleaning
+#-------------------------------
+#Show all rows with dots -> missing values
+dots = df_long[df_long["VPI"] == "."]
+print(dots.head(20))
+print("Number of dots:", (df_long["VPI"] == ".").sum()) #79366 dots = missing values
+
+#Number of dots for each year
+df_long["Jahr"]=df_long["Monat"].dt.year #extracts year from the date
+dots = df_long[df_long["VPI"]=="."] #filter for all rows with "."
+dots_per_year = dots.groupby("Jahr").size() #counts all dots ine ach year 
+print("Number of dots per year:")
+print(dots_per_year) #1991-2014 -> 3300 dots, 2015-2019 -> 0 dots, 2020-2025 -> 24 dots, 2026 -> 22 dots
+
+#Why do some years have dots (missing values)? Is there a pattern?
+
+#Categories with the most dots (missing values)
+dots_per_category = (
+    dots.groupby(["Kategoriecode", "Kategorie"])
+    .size()
+    .sort_values(ascending=False)
+)
+#Length: 275 -> 275 different combinations of categories where at least one dot is
+print("Categories with the most dots:")
+print(dots_per_category)
+
+#Number of all different category codes
+print("Number of different category codes:", 
+      df_long["Kategoriecode"].nunique()) #445
+#Number of all different category names
+print("Number of different category names:",
+      df_long["Kategorie"].nunique()) #441
+
+#Why is the number of all category codes not equal to the number of all category names? 445 != 441
+name_per_code = (
+    df_long[["Kategoriecode", "Kategorie"]]
+    .drop_duplicates()
+    .groupby("Kategoriecode")
+    .size()
+)
+print(name_per_code[name_per_code > 1]) #Series([], dtype: int64) -> no category code has multiple names
+
+codes_per_name = (
+    df_long[["Kategoriecode", "Kategorie"]]
+    .drop_duplicates()
+    .groupby("Kategorie")
+    .size()
+)
+print(codes_per_name[codes_per_name > 1]) #Series([], dtype: int64) -> no category name has multiple category codes
+
+#-->Maybe there are empty category names because nunique() doesn't count NaN or NA
+#Number of missing categroy codes
+print("Missing category codes:",
+      df_long["Kategoriecode"].isna().sum()) #0
+#Number of missing category names
+print("Missing category names:",
+      df_long["Kategorie"].isna().sum()) #1728 -> In 1728 rows are missing category names
+
+#Which category codes are behind the missing category names?
+rows_without_names = df_long[
+    df_long["Kategorie"].isna()
+]
+print(
+    rows_without_names[
+        ["Kategoriecode", "Kategorie", "Monat", "VPI"]
+    ].head(20)
+)
+#  __________       NaN 1991-06-01  NaN
+#2667  Dezember 2024: \r\nAufgrund des Umstiegs auf d...       NaN 1991-06-01  NaN
+#2668         © Statistisches Bundesamt (Destatis), 2026       NaN 1991-06-01  NaN
+#2669                       Stand: 17.12.2026 / 10:48:56       NaN 1991-06-01  NaN
+#--> These 4 rows were incorrectly interpreted as data rows
+# Dropping the 4 rows in 2. Rename the first two columns
+
+#Replace "." with missing values NA
+df_long["VPI"] = df_long["VPI"].replace(".",pd.NA)
+
+#-------------------------------------------
+#6. Convert VPI column from string to float
+#-------------------------------------------
+#Convert decimal comma into decimal point
+df_long["VPI"] = df_long["VPI"].str.replace(",",".", regex=False) 
+#regex=False tells string-matching method to treat pattern as a literal string instead of a regular expression
+
+#Convert VPI column into numeric values
+df_long["VPI"] = pd.to_numeric(df_long["VPI"], errors="coerce")
+#if converting is not possible -> convert to NaN
+
+print("\n--- DATA QUALITY CHECK ---")
+
+print("DataFrame shape:", df_long.shape)
+
+print("\nData types:")
+print(df_long.dtypes) #Kategoriecode: str, Kategorie: str, Monat: datetime64[us], VPI:float64, Jahr: int32
+
+print("\nNumber of different category codes:",
+      df_long["Kategoriecode"].nunique()) #441
+
+print("\nNumber of different category names:",
+      df_long["Kategorie"].nunique()) #441
+
+print("\nMissing category names:",
+      df_long["Kategorie"].isna().sum()) #0
+
+print("\nMissing VPI values:",
+      df_long["VPI"].isna().sum()) #84127
+
+
