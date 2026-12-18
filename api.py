@@ -8,7 +8,7 @@ USERNAME = os.getenv("GENESIS_USERNAME")
 PASSWORD = os.getenv("GENESIS_PASSWORD")
 BASE_URL = "https://genesis.destatis.de/genesisWS/rest/2020/"
 
-#HTTP-header mit with access data and Content-Type
+#HTTP-header with access data and Content-Type
 headers = {
     "Content-Type":"application/x-www-form-urlencoded",
     "username":USERNAME,
@@ -34,12 +34,12 @@ result_response = requests.post(
     data=result_data
 )
 
-print("HTTP Status Code:", result_response.status_code)
+print("HTTP Status Code:", result_response.status_code) #HTTP status of the request
 result_response.raise_for_status()
 result_json = result_response.json()
 
 print("\nAPI Status:")
-print(result_json.get("Status"))
+print(result_json.get("Status")) #status included in the API response
 
 #Read data from the API-response
 api_object = result_json.get("Object")
@@ -55,6 +55,7 @@ if isinstance(api_object, dict):
         print("Raw data successfully saved.")
 
 '''
+#Request call
 #Information for the data
 data = {
     "name":"61111-0004",
