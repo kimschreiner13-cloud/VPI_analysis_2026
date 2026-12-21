@@ -110,13 +110,86 @@ print(highest_inflation)
 41   2019  Gaststätten- und Beherbergungsdienstleistungen            2.617395
 49   2020               Andere Waren und Dienstleistungen            2.590408
 70   2021                                         Verkehr            7.704311
-80   2022        Nahrungsmittel und alkoholfreie Getränke           12.533633
+80   2022        Nahrungsmittel und alkoholfreie Getränke           12.533633 #Start of the Ukraine war 24.February 2022
 92   2023        Nahrungsmittel und alkoholfreie Getränke           12.545725
 97   2024               Andere Waren und Dienstleistungen            6.382590
 109  2025               Andere Waren und Dienstleistungen            5.658470
-130  2026                                         Verkehr            6.687813
+130  2026                                         Verkehr            6.687813 #Start of the Iran war 28.February 2026
 '''
+#Identify the top 3 categories with the highest inflation rate per year
+top_3_inflation = (
+    yearly_inflation
+    .groupby("Jahr")
+    .apply(
+        lambda x: x.nlargest(3, "Inflationsrate_YoY"),
+        include_groups=False
+    )
+    .reset_index(level=0)
+)
+print("Top 3 categories with the highest average inflation rate per year:")
+print(top_3_inflation)
+'''
+For example:
+     Jahr                                       Kategorie  Inflationsrate_YoY
+80   2022        Nahrungsmittel und alkoholfreie Getränke           12.533633
+82   2022                                         Verkehr           11.480553
+79   2022   Möbel, Leuchten, Geräte u.a. Haushaltszubehör            7.587404
+92   2023        Nahrungsmittel und alkoholfreie Getränke           12.545725
+84   2023            Alkoholische Getränke und Tabakwaren            8.602103
+89   2023  Gaststätten- und Beherbergungsdienstleistungen            8.185390
+130  2026                                         Verkehr            6.687813
+123  2026                                   Bildungswesen            4.465304
+121  2026               Andere Waren und Dienstleistungen            4.221631
+'''
+#FURTHER INVESTIGATION: Which products belong to the category "Andere Waren und Dienstleistungen" as it is for example 2020 the ceatgory with the highest inflation rate?
 
+#Display all subcategories
+other_services = (
+    df[df["Kategoriecode"].str.startswith("CC13-12")]
+    [["Kategoriecode", "Kategorie"]]
+    .drop_duplicates()
+    .sort_values("Kategoriecode")
+)
+print("Subcategories of 'Andere Waren und Dienstleistungen':")
+print(other_services.to_string(index=False))
+'''
+For example:
+Körperpflege, Friseurleistungen, Elektrische Geräte für die Körperpflege, Schmuck und Uhren, Versicherngsdienstleistungen für die Gesundheit
+'''
+#FURTHER INVENSTIGATION: 2020 was the begin of the Coronavirus pandemic. Could there be a connection to the category? Which subcategories had the highest inflation in 2020?
+
+#Select the subcategories directly below the main category
+other_services = df[
+    (df["Kategoriecode"].str.startswith("CC13-12"))
+    & (df["Kategoriecode"].str.len() == 8)
+].copy()
+
+#Calculate monthly year-over-year inflation rates
+other_services = other_services.sort_values(
+    ["Kategoriecode", "Monat"]
+)
+
+other_services["Inflationsrate_YoY"] = (
+    other_services.groupby("Kategoriecode")["VPI"]
+    .pct_change(periods=12, fill_method=None) * 100
+)
+
+#Calculate average inflation rate in 2020
+top_3_2020 = (
+    other_services[other_services["Monat"].dt.year == 2020]
+    .groupby(["Kategoriecode", "Kategorie"])["Inflationsrate_YoY"]
+    .mean()
+    .nlargest(3)
+)
+
+print("Top 3 subcategories with the highest inflation in 2020:")
+print(top_3_2020)
+
+'''Kategoriecode  Kategorie                              
+CC13-124       Dienstleistungen sozialer Einrichtungen    5.536763
+CC13-126       Finanzdienstleistungen, a.n.g.             4.540753
+CC13-121       Körperpflege                               1.344029
+'''
 #------------------------------------------------------------------
 #2. Identify the category with the highst inflation rate per month
 #------------------------------------------------------------------
