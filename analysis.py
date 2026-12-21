@@ -21,7 +21,6 @@ main_categories_all = main_categories.sort_values(
     ["Kategoriecode", "Monat"]
 )
 
-
 #========================================================================================================================================
 #Research Question 1: How have consumer prices developed across the twelve main consumption categories in Germany between 2016 and 2026?
 #========================================================================================================================================
@@ -91,9 +90,9 @@ print(
 # main_categories: The 12 main consumption categories from 2016 to 2026 with monthly YoY inflation rates
 # yearly_inflation: Average annual YoY inflation rates for each category
 
-#===================================================================================================================================================
-#Research Question 2: Which consumption categories have experienced the strongest price increases, particularly during the recent inflation period?
-#===================================================================================================================================================
+#==================================================================================================
+#Research Question 2: Which consumption categories have experienced the strongest price increases?
+#==================================================================================================
 #------------------------------------------------------------------
 #1. Identify the category with the highest inflation rate per year
 #------------------------------------------------------------------
@@ -229,22 +228,8 @@ print(lowest_inflation)
 127  2026  Möbel, Leuchten, Geräte u.a. Haushaltszubehör            0.069730
 '''
 
-#---------------------------------------------------------------
-#4. Identify category with the lowest inflation rate per month
-#---------------------------------------------------------------
-lowest_inflation_monthly = monthly_valid.loc[
-    monthly_valid.groupby("Monat")["Inflationsrate_YoY"].idxmin()
-]
-
-print("Category with the lowest inflation rate per month:")
-print(
-    lowest_inflation_monthly[
-        ["Monat", "Kategorie", "Inflationsrate_YoY"]
-    ]
-)
-
 #------------------------------------------------------------
-#5. Calculate the total price increase between 2016 and 2026
+#4. Calculate the total price increase between 2016 and 2026
 #------------------------------------------------------------
 #Which categories have seen the sharpest price increases over the entire period?
 
@@ -301,7 +286,7 @@ Post und Telekommunikation                                          -5.476865
 '''
 
 #-----------------------------------------------------------------
-#6. Calculate the price increase for each year compared with 2016
+#5. Calculate the price increase for each year compared with 2016
 #-----------------------------------------------------------------
 #How has the price increase for each category changed over time?
 
@@ -323,3 +308,144 @@ print(
     ]
 )
 
+
+#=============================================================================================
+#Research Question 3: How does individual consumption behaviour influence personal inflation?
+#=============================================================================================
+#Data relying on the "Einkommens- und Verbrauchsstichprobe (EVS)" of 2023 which provides a representative picture of the living conditions of virtually the entire population in Germany
+#Separating the 14,4% on the two categories 1. & 2. by calculatiing the proportion on the basis of the press release of Destatis:
+'''
+Mathematical approximation:
+In 2023, households spent around 436€ on catgeory "Nahrungsmittel, Getränke und Tabakwaren" with 335€ a month on food, 75€ a month on drinks: 55% for non-alcoholic drinks (41,25€) and 45% for alcoholic drinks (33,75€)
+Assign to my main categories:
+1. Food and non-alcoholic beverages: 335€ + 41,25€ = 376,25€
+2. Alcoholic beverages and tobacco: 436-376,25€ = 59,75€
+-->Calculation of the percentage:
+-->1. (376,25/436)*14,4 = 12,43%
+-->2. (59,75/436)*14,4 = 1,97%
+'''
+'''
+12 categories:
+1. Food and non-alcoholic beverages: 12,43%
+2. Alcoholic beverages and tobacco: 1,97%
+3. Clothing and footwear: 3,7%
+4. Housing, water, electricity, gas and other fuels: 37,5%
+5. Furniture, furnishings, household equipment and routine household maintenance:4,5%
+6. Health: 3,2%
+7. Transport: 11,9%
+8. Post and telecommunications: 4,7%
+9. Recreation, entertainment and culture: 8,6%
+10. Education:0,9%
+11. Restaurants and accommodation services: 6,8%
+12. Other goods and services: 3,8%
+'''
+#Consumption behaviour of an average german household based on EVS 2023
+#----------------------------------------------------
+#1. Define the expenditure weights based on EVS 2023
+#----------------------------------------------------
+
+evs_weights = pd.DataFrame({
+    "Kategorie": [
+        "Nahrungsmittel und alkoholfreie Getränke",
+        "Alkoholische Getränke und Tabakwaren",
+        "Bekleidung und Schuhe",
+        "Wohnung, Wasser, Strom, Gas und andere Brennstoffe",
+        "Möbel, Leuchten, Geräte u.a. Haushaltszubehör",
+        "Gesundheit",
+        "Verkehr",
+        "Post und Telekommunikation",
+        "Freizeit, Unterhaltung und Kultur",
+        "Bildungswesen",
+        "Gaststätten- und Beherbergungsdienstleistungen",
+        "Andere Waren und Dienstleistungen"
+    ],
+    "Gewicht": [
+        12.43,
+        1.97,
+        3.7,
+        37.5,
+        4.5,
+        3.2,
+        11.9,
+        4.7,
+        8.6,
+        0.9,
+        6.8,
+        3.8
+    ]
+})
+
+#------------------------------------
+#2. Defining three consumer profiles
+#------------------------------------
+'''
+1. Average household: Uses the official EVS weights that I already created in step 1.
+2. Food-focused household: Spends a larger proportion of its budget on food, for example because its a low income household in which food accounts for a larger proportion of the available budget
+3. Mobility-focused household: Spends a larger proportion of its budget on transport and mobility., for example because it is a household with high commuting costs, its own car and a long jouney to work
+'''
+consumer_profiles = pd.DataFrame({
+    "Kategorie": evs_weights["Kategorie"],
+
+    "Average household": evs_weights["Gewicht"],
+
+    "Food-focused household": [
+        30.00, 1.97, 3.70, 30.00, 4.50, 3.20,
+        5.00, 4.70, 8.60, 0.90, 6.80, 0.63
+    ],
+
+    "Mobility-focused household": [
+        10.00, 1.97, 3.00, 30.00, 3.50, 3.00,
+        30.00, 4.00, 6.00, 0.90, 5.00, 2.63
+    ]
+})
+
+#----------------------------------------------------------
+#3. Calculate personal inflation for all consumer profiles
+#----------------------------------------------------------
+
+#Merge inflation rates with consumer profile weights
+personal_inflation_data = yearly_inflation.merge(
+    consumer_profiles,
+    on="Kategorie",
+    how="left"
+)
+
+#Calculate weighted inflation for each consumer profile
+profile_columns = [
+    "Average household",
+    "Food-focused household",
+    "Mobility-focused household"
+]
+
+results = []
+
+for profile in profile_columns:
+
+    temp = (
+        personal_inflation_data
+        .assign(
+            Weighted_Inflation=lambda x:
+                x["Inflationsrate_YoY"] * x[profile] / 100
+        )
+        .groupby("Jahr")["Weighted_Inflation"]
+        .sum()
+        .reset_index()
+    )
+
+    temp = temp.rename(
+        columns={"Weighted_Inflation": profile}
+    )
+
+    results.append(temp)
+
+#Combine all three profiles into one DataFrame
+personal_inflation_profiles = results[0]
+
+for result in results[1:]:
+    personal_inflation_profiles = personal_inflation_profiles.merge(
+        result,
+        on="Jahr"
+    )
+
+print("Personal inflation by consumer profile:")
+print(personal_inflation_profiles)
