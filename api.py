@@ -18,7 +18,7 @@ headers = {
 print("Benutzername vorhanden:", USERNAME is not None)
 print("Passwort vorhanden:", PASSWORD is not None)
 
-#Name of the last created background task
+#Name of the last created background task (see commented code at the bottom)
 result_name = "61111-0004_500330341"
 
 #Call the result from the background task

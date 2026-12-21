@@ -90,7 +90,7 @@ print("Number of dots:", (df_long["VPI"] == ".").sum()) #79366 dots = missing va
 #Number of dots for each year
 df_long["Jahr"]=df_long["Monat"].dt.year #extracts year from the date
 dots = df_long[df_long["VPI"]=="."] #filter for all rows with "."
-dots_per_year = dots.groupby("Jahr").size() #counts all dots ine ach year 
+dots_per_year = dots.groupby("Jahr").size() #counts all dots ine each year 
 print("Number of dots per year:")
 print(dots_per_year) #1991-2014 -> 3300 dots, 2015-2019 -> 0 dots, 2020-2025 -> 24 dots, 2026 -> 22 dots
 
@@ -115,6 +115,7 @@ print("Number of different category names:",
       df_long["Kategorie"].nunique()) #441
 
 #Why is the number of all category codes not equal to the number of all category names? 445 != 441
+
 name_per_code = (
     df_long[["Kategoriecode", "Kategorie"]]
     .drop_duplicates()
@@ -132,6 +133,7 @@ codes_per_name = (
 print(codes_per_name[codes_per_name > 1]) #Series([], dtype: int64) -> no category name has multiple category codes
 
 #-->Maybe there are empty category names because nunique() doesn't count NaN or NA
+
 #Number of missing categroy codes
 print("Missing category codes:",
       df_long["Kategoriecode"].isna().sum()) #0
@@ -140,6 +142,7 @@ print("Missing category names:",
       df_long["Kategorie"].isna().sum()) #1728 -> In 1728 rows are missing category names
 
 #Which category codes are behind the missing category names?
+
 rows_without_names = df_long[
     df_long["Kategorie"].isna()
 ]
@@ -153,7 +156,7 @@ print(
 #2668         © Statistisches Bundesamt (Destatis), 2026       NaN 1991-06-01  NaN
 #2669                       Stand: 17.12.2026 / 10:48:56       NaN 1991-06-01  NaN
 #--> These 4 rows were incorrectly interpreted as data rows
-# Dropping the 4 rows in 2. Rename the first two columns
+# Dropping the 4 rows in "2. Rename the first two columns"
 
 #Replace "." with missing values NA
 df_long["VPI"] = df_long["VPI"].replace(".",pd.NA)
@@ -235,6 +238,7 @@ df_long.to_csv(
     encoding="utf-8"
 )
 
+#Control whether the time period is correct
 print("First month:", df_long["Monat"].min())
 print("Last month:", df_long["Monat"].max())
 print("Number of months:", df_long["Monat"].nunique())
