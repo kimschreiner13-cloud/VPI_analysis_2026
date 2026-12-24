@@ -449,3 +449,87 @@ for result in results[1:]:
 
 print("Personal inflation by consumer profile:")
 print(personal_inflation_profiles)
+
+'''
+    Jahr  Average household  Food-focused household  Mobility-focused household
+0   2016           0.359633                0.498398                    0.079822
+1   2017           1.517459                1.705069                    1.799125
+2   2018           1.715713                1.728938                    2.017429
+3   2019           1.441461                1.358649                    1.401710
+4   2020           0.541037                0.907326                   -0.045984
+5   2021           2.760689                2.530124                    3.753136
+6   2022           7.175246                7.971371                    8.032577
+7   2023           5.871807                7.273703                    5.283631
+8   2024           1.948292                1.936278                    1.714996
+9   2025           1.841708                1.882061                    1.848295
+10  2026           2.305342                1.747109                    3.209374
+'''
+
+#===========================
+#4. Export analysis results
+#===========================
+#RQ1: Monthly and yearly inflation rates
+main_categories.to_csv(
+    "data/monthly_inflation.csv",
+    index=False, #saves the dataframe index not as an extra column
+    sep=";", #uses semicolon for separation
+    decimal=",", #saves decimal numbers with german ,
+    encoding="utf-8"
+)
+
+yearly_inflation.to_csv(
+    "data/yearly_inflation.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
+
+#RQ2: Highest inflation categories
+highest_inflation.to_csv(
+    "data/highest_inflation.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
+
+top_3_inflation.to_csv(
+    "data/top_3_inflation.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
+
+highest_inflation_monthly.to_csv(
+    "data/highest_inflation_monthly.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
+
+price_comparison.to_csv(
+    "data/price_comparison.csv",
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
+
+#RQ3: Consumer profiles and personal inflation
+consumer_profiles.to_csv(
+    "data/consumer_profiles.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
+
+personal_inflation_profiles.to_csv(
+    "data/personal_inflation_profiles.csv",
+    index=False,
+    sep=";",
+    decimal=",",
+    encoding="utf-8"
+)
