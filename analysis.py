@@ -27,7 +27,7 @@ main_categories_all = main_categories.sort_values(
 #---------------------------------------------------
 #1. Calculation of the monthly inflation rate (YoY)
 #---------------------------------------------------
-main_categories_all["Inflationsrate_YoY"] = (
+main_categories_all["Inflation_Rate_YoY"] = (
     main_categories_all.groupby("Category_Code")["CPI"] #groupby ensures that pandas performs the calculation separately for each category
     .pct_change(periods=12, fill_method=None) * 100 #compares each month to the same month of the previous year, pct_change() calculates the relative percentage change, *100 converts the result in percentage
 )
@@ -44,7 +44,7 @@ main_categories = main_categories_all[
 print("Missing inflation rates by year:")
 print(
     main_categories.groupby(main_categories["Month"].dt.year)[
-        "Inflationsrate_YoY"
+        "Inflation_Rate_YoY"
     ].apply(lambda x: x.isna().sum())
 )
 
@@ -63,7 +63,7 @@ yearly_inflation = (
     .groupby([
         main_categories["Month"].dt.year,
         "Category"
-    ])["Inflationsrate_YoY"]
+    ])["Inflation_Rate_YoY"]
     .mean() #calculates the average of the available monthly YoY inflation rates (add the twelve monthly inflation rates and divide by twelve)
     .reset_index()
 )
@@ -81,7 +81,7 @@ print(yearly_inflation.head(20))
 print("\nMonthly inflation rates:")
 print(
     main_categories[
-        ["Category", "Month", "CPI", "Inflationsrate_YoY"]
+        ["Category", "Month", "CPI", "Inflation_Rate_YoY"]
     ].head(20)
 )
 
@@ -97,30 +97,30 @@ print(
 #1. Identify the category with the highest inflation rate per year
 #------------------------------------------------------------------
 highest_inflation = yearly_inflation.loc[
-    yearly_inflation.groupby("Year")["Inflationsrate_YoY"].idxmax() #group by year, idmax() fins the index with the highest value, .loc to select that row
+    yearly_inflation.groupby("Year")["Inflation_Rate_YoY"].idxmax() #group by year, idmax() fins the index with the highest value, .loc to select that row
 ]
 print("Category with the highest average inflation rate per year:")
 print(highest_inflation)
 '''
-     Jahr                                       Kategorie  Inflationsrate_YoY
-0    2016            Alkoholische Getränke und Tabakwaren            2.248829
-22   2017                                         Verkehr            2.891259
-34   2018                                         Verkehr            3.195165
-41   2019  Gaststätten- und Beherbergungsdienstleistungen            2.617395
-49   2020               Andere Waren und Dienstleistungen            2.590408
-70   2021                                         Verkehr            7.704311
-80   2022        Nahrungsmittel und alkoholfreie Getränke           12.533633 #Start of the Ukraine war 24.February 2022
-92   2023        Nahrungsmittel und alkoholfreie Getränke           12.545725
-97   2024               Andere Waren und Dienstleistungen            6.382590
-109  2025               Andere Waren und Dienstleistungen            5.658470
-130  2026                                         Verkehr            6.687813 #Start of the Iran war 28.February 2026
+   Year                          Category  Inflation_Rate_YoY
+0    2016   Alcoholic beverages and tobacco            2.248829
+23   2017                         Transport            2.891259
+35   2018                         Transport            3.195165
+46   2019            Restaurants and hotels            2.617395
+56   2020  Miscellaneous goods and services            2.590408
+71   2021                         Transport            7.704311
+76   2022  Food and non-alcoholic beverages           12.533633 #Start of the Ukraine war 24.February 2022
+88   2023  Food and non-alcoholic beverages           12.545725
+104  2024  Miscellaneous goods and services            6.382590
+116  2025  Miscellaneous goods and services            5.658470
+131  2026                         Transport            6.687813 #Start of the Iran war 28.February 2026
 '''
 #Identify the top 3 categories with the highest inflation rate per year
 top_3_inflation = (
     yearly_inflation
     .groupby("Year")
     .apply(
-        lambda x: x.nlargest(3, "Inflationsrate_YoY"),
+        lambda x: x.nlargest(3, "Inflation_Rate_YoY"),
         include_groups=False
     )
     .reset_index(level=0)
@@ -129,16 +129,15 @@ print("Top 3 categories with the highest average inflation rate per year:")
 print(top_3_inflation)
 '''
 For example:
-     Jahr                                       Kategorie  Inflationsrate_YoY
-80   2022        Nahrungsmittel und alkoholfreie Getränke           12.533633
-82   2022                                         Verkehr           11.480553
-79   2022   Möbel, Leuchten, Geräte u.a. Haushaltszubehör            7.587404
-92   2023        Nahrungsmittel und alkoholfreie Getränke           12.545725
-84   2023            Alkoholische Getränke und Tabakwaren            8.602103
-89   2023  Gaststätten- und Beherbergungsdienstleistungen            8.185390
-130  2026                                         Verkehr            6.687813
-123  2026                                   Bildungswesen            4.465304
-121  2026               Andere Waren und Dienstleistungen            4.221631
+76   2022                Food and non-alcoholic beverages           12.533633
+83   2022                                       Transport           11.480553
+77   2022  Furniture, furnishings and household equipment            7.587404
+88   2023                Food and non-alcoholic beverages           12.545725
+84   2023                 Alcoholic beverages and tobacco            8.602103
+94   2023                          Restaurants and hotels            8.185390
+131  2026                                       Transport            6.687813
+123  2026                                       Education            4.465304
+128  2026                Miscellaneous goods and services            4.221631
 '''
 #FURTHER INVESTIGATION: Which products belong to the category "Andere Waren und Dienstleistungen" as it is for example 2020 the ceatgory with the highest inflation rate?
 
@@ -168,7 +167,7 @@ other_services = other_services.sort_values(
     ["Category_Code", "Month"]
 )
 
-other_services["Inflationsrate_YoY"] = (
+other_services["Inflation_Rate_YoY"] = (
     other_services.groupby("Category_Code")["CPI"]
     .pct_change(periods=12, fill_method=None) * 100
 )
@@ -176,7 +175,7 @@ other_services["Inflationsrate_YoY"] = (
 #Calculate average inflation rate in 2020
 top_3_2020 = (
     other_services[other_services["Month"].dt.year == 2020]
-    .groupby(["Category_Code", "Category"])["Inflationsrate_YoY"]
+    .groupby(["Category_Code", "Category"])["Inflation_Rate_YoY"]
     .mean()
     .nlargest(3)
 )
@@ -194,38 +193,38 @@ CC13-121       Körperpflege                               1.344029
 #------------------------------------------------------------------
 # Remove rows with missing YoY inflation rates (December 2026)
 monthly_valid = main_categories.dropna(
-    subset=["Inflationsrate_YoY"]
+    subset=["Inflation_Rate_YoY"]
 )
 
 highest_inflation_monthly = monthly_valid.loc[
-    monthly_valid.groupby("Month")["Inflationsrate_YoY"].idxmax() #group by month
+    monthly_valid.groupby("Month")["Inflation_Rate_YoY"].idxmax() #group by month
 ]
 print("Category with the highest inflation rate per month:")
 print(highest_inflation_monthly[
-    ["Month", "Category", "Inflationsrate_YoY"]
+    ["Month", "Category", "Inflation_Rate_YoY"]
 ])
 
 #-------------------------------------------------------------------------------
 #3. For own interest: Identify category with the lowest inflation rate per year
 #-------------------------------------------------------------------------------
 lowest_inflation = yearly_inflation.loc[
-    yearly_inflation.groupby("Year")["Inflationsrate_YoY"].idxmin() #group by year, idmax() fins the index with the highest value, .loc to select that row
+    yearly_inflation.groupby("Year")["Inflation_Rate_YoY"].idxmin() #group by year, idmax() fins the index with the highest value, .loc to select that row
 ]
 print("Category with the lowest average inflation rate per year:")
 print(lowest_inflation)
 '''
-     Jahr                                      Kategorie  Inflationsrate_YoY
-9    2016                     Post und Telekommunikation           -1.235551
-21   2017                     Post und Telekommunikation           -1.204203
-33   2018                     Post und Telekommunikation           -1.049533
-45   2019                     Post und Telekommunikation           -0.680309
-58   2020                                        Verkehr           -2.289962
-69   2021                     Post und Telekommunikation           -0.580928
-81   2022                     Post und Telekommunikation            0.026739
-93   2023                     Post und Telekommunikation            0.345521
-105  2024                     Post und Telekommunikation           -0.673943
-117  2025                     Post und Telekommunikation           -0.670776
-127  2026  Möbel, Leuchten, Geräte u.a. Haushaltszubehör            0.069730
+     Year                                        Category  Inflation_Rate_YoY
+2    2016                                   Communication           -1.235551
+14   2017                                   Communication           -1.204203
+26   2018                                   Communication           -1.049533
+38   2019                                   Communication           -0.680309
+59   2020                                       Transport           -2.289962
+62   2021                                   Communication           -0.580928
+74   2022                                   Communication            0.026739
+86   2023                                   Communication            0.345521
+98   2024                                   Communication           -0.673943
+110  2025                                   Communication           -0.670776
+125  2026  Furniture, furnishings and household equipment            0.069730
 '''
 
 #------------------------------------------------------------
@@ -269,20 +268,20 @@ print("Total price increase by category (January 2016 - November 2026):")
 print(price_comparison[["Preissteigerung_2016_2026"]])
 
 '''
-Monat                                               Preissteigerung_2016_2026
-Kategorie                                                                    
-Gaststätten- und Beherbergungsdienstleistungen                      51.438053
-Nahrungsmittel und alkoholfreie Getränke                            50.602410
-Alkoholische Getränke und Tabakwaren                                47.767857
-Verkehr                                                             45.192308
-Andere Waren und Dienstleistungen                                   42.703863
-Freizeit, Unterhaltung und Kultur                                   29.847495
-Wohnung, Wasser, Strom, Gas und andere Brennstoffe                  28.860490
-Bildungswesen                                                       28.832487
-Gesundheit                                                          23.182297
-Möbel, Leuchten, Geräte u.a. Haushaltszubehör                       20.777892
-Bekleidung und Schuhe                                               18.201058
-Post und Telekommunikation                                          -5.476865
+Month                                             Preissteigerung_2016_2026
+Category                                                                   
+Restaurants and hotels                                            51.438053
+Food and non-alcoholic beverages                                  50.602410
+Alcoholic beverages and tobacco                                   47.767857
+Transport                                                         45.192308
+Miscellaneous goods and services                                  42.703863
+Recreation and culture                                            29.847495
+Housing, water, electricity, gas and other fuels                  28.860490
+Education                                                         28.832487
+Health                                                            23.182297
+Furniture, furnishings and household equipment                    20.777892
+Clothing and footwear                                             18.201058
+Communication                                                     -5.476865
 '''
 
 #-----------------------------------------------------------------
@@ -296,7 +295,7 @@ january_data = main_categories[
 ].copy()
 
 #Calculate price increase compared with January 2016
-january_data["Preissteigerung_seit_2016"] = (
+january_data["Price_rise_since_2016"] = (
     january_data.groupby("Category_Code")["CPI"] #.groupby calculates every category separate
     .transform(lambda x: (x / x.iloc[0] - 1) * 100) #.iloc selects the first value of every category
 )
@@ -304,7 +303,7 @@ january_data["Preissteigerung_seit_2016"] = (
 print("Price increase compared with 2016:")
 print(
     january_data[
-        ["Year", "Category", "CPI", "Preissteigerung_seit_2016"]
+        ["Year", "Category", "CPI", "Price_rise_since_2016"]
     ]
 )
 
@@ -429,7 +428,7 @@ for profile in profile_columns:
         personal_inflation_data
         .assign(
             Weighted_Inflation=lambda x:
-                x["Inflationsrate_YoY"] * x[profile] / 100
+                x["Inflation_Rate_YoY"] * x[profile] / 100
         )
         .groupby("Year")["Weighted_Inflation"]
         .sum()
@@ -455,7 +454,7 @@ print("Personal inflation by consumer profile:")
 print(personal_inflation_profiles)
 
 '''
-    Jahr  Average household  Food-focused household  Mobility-focused household
+    Year  Average household  Food-focused household  Mobility-focused household
 0   2016           0.359633                0.498398                    0.079822
 1   2017           1.517459                1.705069                    1.799125
 2   2018           1.715713                1.728938                    2.017429
