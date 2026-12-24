@@ -5,7 +5,7 @@ df = pd.read_csv(
     "data/vpi_clean.csv",
     sep=";",
     decimal=",",
-    parse_dates=["Monat"],
+    parse_dates=["Month"],
     encoding="utf-8"
 )
 
@@ -13,12 +13,12 @@ df = pd.read_csv(
 #1. Filter for the 12 main consumption categories
 #-------------------------------------------------
 main_categories = df[
-    df["Kategoriecode"].str.len()==7 #main code is 7 digits long
+    df["Category_Code"].str.len()==7 #main code is 7 digits long
 ].copy() #.copy() to create an independent/shallow copy of the data allowing to modify the new outer container without accidentally altering the original data
 
 #Sort data by category and month to ensure that the order in which I compare the categories is correct
 main_categories_all = main_categories.sort_values(
-    ["Kategoriecode", "Monat"]
+    ["Category_Code", "Month"]
 )
 
 #========================================================================================================================================
@@ -28,7 +28,7 @@ main_categories_all = main_categories.sort_values(
 #1. Calculation of the monthly inflation rate (YoY)
 #---------------------------------------------------
 main_categories_all["Inflationsrate_YoY"] = (
-    main_categories_all.groupby("Kategoriecode")["VPI"] #groupby ensures that pandas performs the calculation separately for each category
+    main_categories_all.groupby("Category_Code")["CPI"] #groupby ensures that pandas performs the calculation separately for each category
     .pct_change(periods=12, fill_method=None) * 100 #compares each month to the same month of the previous year, pct_change() calculates the relative percentage change, *100 converts the result in percentage
 )
 #-->the values show us how much the prices have risen compared with the same month of the previous year
@@ -36,14 +36,14 @@ main_categories_all["Inflationsrate_YoY"] = (
 
 #Filter data for the period 2016-2026
 main_categories = main_categories_all[
-    main_categories_all["Monat"].dt.year.between(2016, 2026)
+    main_categories_all["Month"].dt.year.between(2016, 2026)
 ].copy()
 
 '''
 #On 18.12.2026 the values for December 2026 were missing, therfore I will wait until January 2027 and calculate it again
 print("Missing inflation rates by year:")
 print(
-    main_categories.groupby(main_categories["Monat"].dt.year)[
+    main_categories.groupby(main_categories["Month"].dt.year)[
         "Inflationsrate_YoY"
     ].apply(lambda x: x.isna().sum())
 )
@@ -51,8 +51,8 @@ print(
 print("Missing VPI values in 2026:")
 print(
     main_categories[
-        main_categories["Monat"].dt.year == 2026
-    ].groupby("Monat")["VPI"].apply(lambda x: x.isna().sum())
+        main_categories["Month"].dt.year == 2026
+    ].groupby("Month")["CPI"].apply(lambda x: x.isna().sum())
 )
 '''
 #----------------------------------------------------
@@ -61,8 +61,8 @@ print(
 yearly_inflation = (
     main_categories
     .groupby([
-        main_categories["Monat"].dt.year,
-        "Kategorie"
+        main_categories["Month"].dt.year,
+        "Category"
     ])["Inflationsrate_YoY"]
     .mean() #calculates the average of the available monthly YoY inflation rates (add the twelve monthly inflation rates and divide by twelve)
     .reset_index()
@@ -71,7 +71,7 @@ yearly_inflation = (
 
 #Rename year column
 yearly_inflation = yearly_inflation.rename(
-    columns={"Monat": "Jahr"}
+    columns={"Month": "Year"}
 )
 
 # Display results
@@ -81,7 +81,7 @@ print(yearly_inflation.head(20))
 print("\nMonthly inflation rates:")
 print(
     main_categories[
-        ["Kategorie", "Monat", "VPI", "Inflationsrate_YoY"]
+        ["Category", "Month", "CPI", "Inflationsrate_YoY"]
     ].head(20)
 )
 
@@ -97,7 +97,7 @@ print(
 #1. Identify the category with the highest inflation rate per year
 #------------------------------------------------------------------
 highest_inflation = yearly_inflation.loc[
-    yearly_inflation.groupby("Jahr")["Inflationsrate_YoY"].idxmax() #group by year, idmax() fins the index with the highest value, .loc to select that row
+    yearly_inflation.groupby("Year")["Inflationsrate_YoY"].idxmax() #group by year, idmax() fins the index with the highest value, .loc to select that row
 ]
 print("Category with the highest average inflation rate per year:")
 print(highest_inflation)
@@ -118,7 +118,7 @@ print(highest_inflation)
 #Identify the top 3 categories with the highest inflation rate per year
 top_3_inflation = (
     yearly_inflation
-    .groupby("Jahr")
+    .groupby("Year")
     .apply(
         lambda x: x.nlargest(3, "Inflationsrate_YoY"),
         include_groups=False
@@ -144,10 +144,10 @@ For example:
 
 #Display all subcategories
 other_services = (
-    df[df["Kategoriecode"].str.startswith("CC13-12")]
-    [["Kategoriecode", "Kategorie"]]
+    df[df["Category_Code"].str.startswith("CC13-12")]
+    [["Category_Code", "Category"]]
     .drop_duplicates()
-    .sort_values("Kategoriecode")
+    .sort_values("Category_Code")
 )
 print("Subcategories of 'Andere Waren und Dienstleistungen':")
 print(other_services.to_string(index=False))
@@ -159,24 +159,24 @@ Körperpflege, Friseurleistungen, Elektrische Geräte für die Körperpflege, Sc
 
 #Select the subcategories directly below the main category
 other_services = df[
-    (df["Kategoriecode"].str.startswith("CC13-12"))
-    & (df["Kategoriecode"].str.len() == 8)
+    (df["Category_Code"].str.startswith("CC13-12"))
+    & (df["Category_Code"].str.len() == 8)
 ].copy()
 
 #Calculate monthly year-over-year inflation rates
 other_services = other_services.sort_values(
-    ["Kategoriecode", "Monat"]
+    ["Category_Code", "Month"]
 )
 
 other_services["Inflationsrate_YoY"] = (
-    other_services.groupby("Kategoriecode")["VPI"]
+    other_services.groupby("Category_Code")["CPI"]
     .pct_change(periods=12, fill_method=None) * 100
 )
 
 #Calculate average inflation rate in 2020
 top_3_2020 = (
-    other_services[other_services["Monat"].dt.year == 2020]
-    .groupby(["Kategoriecode", "Kategorie"])["Inflationsrate_YoY"]
+    other_services[other_services["Month"].dt.year == 2020]
+    .groupby(["Category_Code", "Category"])["Inflationsrate_YoY"]
     .mean()
     .nlargest(3)
 )
@@ -198,18 +198,18 @@ monthly_valid = main_categories.dropna(
 )
 
 highest_inflation_monthly = monthly_valid.loc[
-    monthly_valid.groupby("Monat")["Inflationsrate_YoY"].idxmax() #group by month
+    monthly_valid.groupby("Month")["Inflationsrate_YoY"].idxmax() #group by month
 ]
 print("Category with the highest inflation rate per month:")
 print(highest_inflation_monthly[
-    ["Monat", "Kategorie", "Inflationsrate_YoY"]
+    ["Month", "Category", "Inflationsrate_YoY"]
 ])
 
 #-------------------------------------------------------------------------------
 #3. For own interest: Identify category with the lowest inflation rate per year
 #-------------------------------------------------------------------------------
 lowest_inflation = yearly_inflation.loc[
-    yearly_inflation.groupby("Jahr")["Inflationsrate_YoY"].idxmin() #group by year, idmax() fins the index with the highest value, .loc to select that row
+    yearly_inflation.groupby("Year")["Inflationsrate_YoY"].idxmin() #group by year, idmax() fins the index with the highest value, .loc to select that row
 ]
 print("Category with the lowest average inflation rate per year:")
 print(lowest_inflation)
@@ -235,7 +235,7 @@ print(lowest_inflation)
 
 #Select January 2016 and November 2026
 comparison_data = main_categories[
-    main_categories["Monat"].isin([ #.isin chooes only the two chosen months
+    main_categories["Month"].isin([ #.isin chooes only the two chosen months
         pd.Timestamp("2016-01-01"),
         pd.Timestamp("2026-11-01") 
 ])
@@ -243,14 +243,14 @@ comparison_data = main_categories[
 
 #Keep only the relevant columns
 comparison_data = comparison_data[
-    ["Kategorie", "Monat", "VPI"]
+    ["Category", "Month", "CPI"]
 ]
 
 #Transform the data from long format into wide format
 price_comparison = comparison_data.pivot( #every category is one row and every month has his own column
-    index="Kategorie",
-    columns="Monat",
-    values="VPI"
+    index="Category",
+    columns="Month",
+    values="CPI"
 )
 
 #Calculate the percentage price increase
@@ -292,19 +292,19 @@ Post und Telekommunikation                                          -5.476865
 
 #Select January values for all years from 2016 to 2026
 january_data = main_categories[
-    main_categories["Monat"].dt.month == 1
+    main_categories["Month"].dt.month == 1
 ].copy()
 
 #Calculate price increase compared with January 2016
 january_data["Preissteigerung_seit_2016"] = (
-    january_data.groupby("Kategoriecode")["VPI"] #.groupby calculates every category separate
+    january_data.groupby("Category_Code")["CPI"] #.groupby calculates every category separate
     .transform(lambda x: (x / x.iloc[0] - 1) * 100) #.iloc selects the first value of every category
 )
 
 print("Price increase compared with 2016:")
 print(
     january_data[
-        ["Jahr", "Kategorie", "VPI", "Preissteigerung_seit_2016"]
+        ["Year", "Category", "CPI", "Preissteigerung_seit_2016"]
     ]
 )
 
@@ -346,18 +346,18 @@ Assign to my main categories:
 
 evs_weights = pd.DataFrame({
     "Kategorie": [
-        "Nahrungsmittel und alkoholfreie Getränke",
-        "Alkoholische Getränke und Tabakwaren",
-        "Bekleidung und Schuhe",
-        "Wohnung, Wasser, Strom, Gas und andere Brennstoffe",
-        "Möbel, Leuchten, Geräte u.a. Haushaltszubehör",
-        "Gesundheit",
-        "Verkehr",
-        "Post und Telekommunikation",
-        "Freizeit, Unterhaltung und Kultur",
-        "Bildungswesen",
-        "Gaststätten- und Beherbergungsdienstleistungen",
-        "Andere Waren und Dienstleistungen"
+        "Food and non-alcoholic beverages",
+        "Alcoholic beverages and tobacco",
+        "Clothing and footwear",
+        "Housing, water, electricity, gas and other fuels",
+        "Furniture, furnishings and household equipment",
+        "Health",
+        "Transport",
+        "Communication",
+        "Recreation and culture",
+        "Education",
+        "Restaurants and hotels",
+        "Miscellaneous goods and services"
     ],
     "Gewicht": [
         12.43,
@@ -384,7 +384,7 @@ evs_weights = pd.DataFrame({
 3. Mobility-focused household: Spends a larger proportion of its budget on transport and mobility., for example because it is a household with high commuting costs, its own car and a long jouney to work
 '''
 consumer_profiles = pd.DataFrame({
-    "Kategorie": evs_weights["Kategorie"],
+    "Category": evs_weights["Kategorie"],
 
     "Average household": evs_weights["Gewicht"],
 
@@ -402,11 +402,15 @@ consumer_profiles = pd.DataFrame({
 #----------------------------------------------------------
 #3. Calculate personal inflation for all consumer profiles
 #----------------------------------------------------------
+print("Columns in yearly_inflation:")
+print(yearly_inflation.columns.tolist())
 
+print("\nColumns in consumer_profiles:")
+print(consumer_profiles.columns.tolist())
 #Merge inflation rates with consumer profile weights
 personal_inflation_data = yearly_inflation.merge(
     consumer_profiles,
-    on="Kategorie",
+    on="Category",
     how="left"
 )
 
@@ -427,7 +431,7 @@ for profile in profile_columns:
             Weighted_Inflation=lambda x:
                 x["Inflationsrate_YoY"] * x[profile] / 100
         )
-        .groupby("Jahr")["Weighted_Inflation"]
+        .groupby("Year")["Weighted_Inflation"]
         .sum()
         .reset_index()
     )
@@ -444,7 +448,7 @@ personal_inflation_profiles = results[0]
 for result in results[1:]:
     personal_inflation_profiles = personal_inflation_profiles.merge(
         result,
-        on="Jahr"
+        on="Year"
     )
 
 print("Personal inflation by consumer profile:")

@@ -39,8 +39,46 @@ df = df.rename(columns={
 #Dropping the 4 rows without category names (Insight from 5. Missing values and cleaning)
 df = df.dropna(subset=["Kategorie"])
 
+#-------------------------------------------------
+#3. Translate the 12 main categories into English
+#-------------------------------------------------
+category_mapping = {
+    "CC13-01": "Food and non-alcoholic beverages",
+    "CC13-02": "Alcoholic beverages and tobacco",
+    "CC13-03": "Clothing and footwear",
+    "CC13-04": "Housing, water, electricity, gas and other fuels",
+    "CC13-05": "Furniture, furnishings and household equipment",
+    "CC13-06": "Health",
+    "CC13-07": "Transport",
+    "CC13-08": "Communication",
+    "CC13-09": "Recreation and culture",
+    "CC13-10": "Education",
+    "CC13-11": "Restaurants and hotels",
+    "CC13-12": "Miscellaneous goods and services"
+}
+
+#Translate only the 12 main categories
+df.loc[
+    df["Kategoriecode"].isin(category_mapping.keys()),
+    "Kategorie"
+] = df["Kategoriecode"].map(category_mapping)
+
+#Check translated main categories
+main_categories = df[
+    df["Kategoriecode"].str.len() == 7
+]
+
+print("Number of main categories:",
+      main_categories["Kategorie"].nunique())
+
+print(
+    main_categories[["Kategoriecode", "Kategorie"]]
+    .drop_duplicates()
+    .sort_values("Kategoriecode")
+)
+
 #----------------------------------------
-#3. Convert wide format into long format
+#4. Convert wide format into long format
 #----------------------------------------
 df_long = df.melt(
     id_vars=["Kategoriecode", "Kategorie"], #columns that stay
@@ -49,7 +87,7 @@ df_long = df.melt(
 )
 
 #--------------------------------------------------
-#4. Convert month column from string into datetime
+#5. Convert month column from string into datetime
 #--------------------------------------------------
 month_mapping = {
     "Januar":"01",
@@ -80,7 +118,7 @@ print(df_long[["Monat", "VPI"]].head())
 print(df_long.dtypes) #Monat datetime64[us]
 
 #-------------------------------
-#5. Missing values and cleaning
+#6. Missing values and cleaning
 #-------------------------------
 #Show all rows with dots -> missing values
 dots = df_long[df_long["VPI"] == "."]
@@ -179,7 +217,7 @@ print("\nMissing VPI values in the 12 main categories:")
 print(missing_main_categories) #0 missing values in the main categories --> no further restrictions on my data analysis
 
 #-------------------------------------------
-#6. Convert VPI column from string to float
+#7. Convert VPI column from string to float
 #-------------------------------------------
 #Convert decimal comma into decimal point
 df_long["VPI"] = df_long["VPI"].str.replace(",",".", regex=False) 
@@ -209,7 +247,7 @@ print("\nMissing VPI values:",
       df_long["VPI"].isna().sum()) #84127 missing values (after cleaning) --> 44,2% of all observations (190512)
 
 #---------------------------------
-#7. Examining the COICOP-hierarchy
+#8. Examining the COICOP-hierarchy
 #---------------------------------
 #Create a table with all unique categories
 categories = (
@@ -228,8 +266,17 @@ print(categories.groupby("Code_Length").size()) #7:12, 8:44, 9:110, 10:275 --> C
 #--> the fixed prefix e.g. CC13- conists of 5 characters, therefore e.g. 7 means 5 + 2 of the hierarchy, dataset has 4 different levels of detail
 
 #------------------------------
-#8. Saving the cleaned dataset
+#9. Saving the cleaned dataset
 #------------------------------
+#Translate columns into English
+df_long = df_long.rename(columns={
+    "Kategoriecode": "Category_Code",
+    "Kategorie": "Category",
+    "Monat": "Month",
+    "VPI": "CPI",
+    "Jahr": "Year"
+})
+
 df_long.to_csv(
     "data/vpi_clean.csv",
     index=False,
@@ -239,6 +286,6 @@ df_long.to_csv(
 )
 
 #Control whether the time period is correct
-print("First month:", df_long["Monat"].min())
-print("Last month:", df_long["Monat"].max())
-print("Number of months:", df_long["Monat"].nunique())
+print("First month:", df_long["Month"].min())
+print("Last month:", df_long["Month"].max())
+print("Number of months:", df_long["Month"].nunique())

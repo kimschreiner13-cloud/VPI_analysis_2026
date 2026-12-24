@@ -13,21 +13,20 @@ df=pd.read_csv(
     "data/monthly_inflation.csv",
     sep=";",
     decimal=",",
-    parse_dates=["Monat"],
+    parse_dates=["Month"],
     encoding="utf-8"
 )
 
 #Development of consumer prices
 fig_rq1 = px.line(
     df,
-    x="Monat",
-    y="VPI",
-    color="Kategorie", #creates a line for each category
+    x="Month",
+    y="CPI",
+    color="Category", #creates a line for each category
     title="Consumer Price Index in Germany (2016-2026)",
     labels={
-        "Monat": "Month",
-        "VPI": "Consumer Price Index (2020 = 100)",
-        "Kategorie": "Consumption Category"
+        "CPI": "Consumer Price Index (2020 = 100)",
+        "Category": "Consumption Category"
         }
 )
 
