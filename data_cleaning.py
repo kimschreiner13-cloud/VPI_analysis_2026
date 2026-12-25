@@ -54,7 +54,7 @@ category_mapping = {
     "CC13-09": "Recreation and culture",
     "CC13-10": "Education",
     "CC13-11": "Restaurants and hotels",
-    "CC13-12": "Miscellaneous goods and services"
+    "CC13-12": "Other goods and services"
 }
 
 #Translate only the 12 main categories

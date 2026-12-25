@@ -107,12 +107,12 @@ print(highest_inflation)
 23   2017                         Transport            2.891259
 35   2018                         Transport            3.195165
 46   2019            Restaurants and hotels            2.617395
-56   2020  Miscellaneous goods and services            2.590408
+56   2020          Other goods and services            2.590408
 71   2021                         Transport            7.704311
 76   2022  Food and non-alcoholic beverages           12.533633 #Start of the Ukraine war 24.February 2022
 88   2023  Food and non-alcoholic beverages           12.545725
-104  2024  Miscellaneous goods and services            6.382590
-116  2025  Miscellaneous goods and services            5.658470
+104  2024          Other goods and services            6.382590
+116  2025          Other goods and services            5.658470
 131  2026                         Transport            6.687813 #Start of the Iran war 28.February 2026
 '''
 #Identify the top 3 categories with the highest inflation rate per year
@@ -137,7 +137,7 @@ For example:
 94   2023                          Restaurants and hotels            8.185390
 131  2026                                       Transport            6.687813
 123  2026                                       Education            4.465304
-128  2026                Miscellaneous goods and services            4.221631
+128  2026                        Other goods and services            4.221631
 '''
 #FURTHER INVESTIGATION: Which products belong to the category "Andere Waren und Dienstleistungen" as it is for example 2020 the ceatgory with the highest inflation rate?
 
@@ -274,7 +274,7 @@ Restaurants and hotels                                            51.438053
 Food and non-alcoholic beverages                                  50.602410
 Alcoholic beverages and tobacco                                   47.767857
 Transport                                                         45.192308
-Miscellaneous goods and services                                  42.703863
+Other goods and services                                          42.703863
 Recreation and culture                                            29.847495
 Housing, water, electricity, gas and other fuels                  28.860490
 Education                                                         28.832487
@@ -356,7 +356,7 @@ evs_weights = pd.DataFrame({
         "Recreation and culture",
         "Education",
         "Restaurants and hotels",
-        "Miscellaneous goods and services"
+        "Other goods and services"
     ],
     "Gewicht": [
         12.43,

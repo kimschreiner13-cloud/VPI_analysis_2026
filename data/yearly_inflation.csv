@@ -7,7 +7,7 @@ Year;Category;Inflation_Rate_YoY
 2016;Furniture, furnishings and household equipment;0,6084620544499005
 2016;Health;1,1030830106598797
 2016;Housing, water, electricity, gas and other fuels;-0,0259674815301499
-2016;Miscellaneous goods and services;2,190385011067499
+2016;Other goods and services;2,190385011067499
 2016;Recreation and culture;0,6466098437396289
 2016;Restaurants and hotels;2,2445869175857704
 2016;Transport;-0,964628123151683
@@ -19,7 +19,7 @@ Year;Category;Inflation_Rate_YoY
 2017;Furniture, furnishings and household equipment;0,45100288894857804
 2017;Health;1,3796004419505088
 2017;Housing, water, electricity, gas and other fuels;1,2547597701410098
-2017;Miscellaneous goods and services;0,2336714189422745
+2017;Other goods and services;0,2336714189422745
 2017;Recreation and culture;1,4030396068874074
 2017;Restaurants and hotels;2,093609734164233
 2017;Transport;2,891258740257537
@@ -31,7 +31,7 @@ Year;Category;Inflation_Rate_YoY
 2018;Furniture, furnishings and household equipment;0,6944810049540173
 2018;Health;0,9043867586616553
 2018;Housing, water, electricity, gas and other fuels;1,7532694043546588
-2018;Miscellaneous goods and services;1,1590549454566148
+2018;Other goods and services;1,1590549454566148
 2018;Recreation and culture;1,289814432929745
 2018;Restaurants and hotels;2,1767144715386193
 2018;Transport;3,195164980667307
@@ -43,7 +43,7 @@ Year;Category;Inflation_Rate_YoY
 2019;Furniture, furnishings and household equipment;0,790512393290312
 2019;Health;1,0240797973065965
 2019;Housing, water, electricity, gas and other fuels;1,8367726082311426
-2019;Miscellaneous goods and services;2,2184460906919408
+2019;Other goods and services;2,2184460906919408
 2019;Recreation and culture;0,6128568779997909
 2019;Restaurants and hotels;2,6173953432448696
 2019;Transport;1,2789968022157965
@@ -55,7 +55,7 @@ Year;Category;Inflation_Rate_YoY
 2020;Furniture, furnishings and household equipment;0,15256191859538878
 2020;Health;1,369328815374286
 2020;Housing, water, electricity, gas and other fuels;1,0629489123471985
-2020;Miscellaneous goods and services;2,5904083429999782
+2020;Other goods and services;2,5904083429999782
 2020;Recreation and culture;-0,16138138023481985
 2020;Restaurants and hotels;2,0879285000280743
 2020;Transport;-2,2899617713437013
@@ -67,7 +67,7 @@ Year;Category;Inflation_Rate_YoY
 2021;Furniture, furnishings and household equipment;2,7348084826954557
 2021;Health;0,5358637513816017
 2021;Housing, water, electricity, gas and other fuels;1,6671200507605881
-2021;Miscellaneous goods and services;3,7987264050967693
+2021;Other goods and services;3,7987264050967693
 2021;Recreation and culture;2,8434751689440336
 2021;Restaurants and hotels;2,678591983452888
 2021;Transport;7,704311100975232
@@ -79,7 +79,7 @@ Year;Category;Inflation_Rate_YoY
 2022;Furniture, furnishings and household equipment;7,58740446072028
 2022;Health;1,2843687534849768
 2022;Housing, water, electricity, gas and other fuels;7,261097874803192
-2022;Miscellaneous goods and services;2,185938238547186
+2022;Other goods and services;2,185938238547186
 2022;Recreation and culture;4,847821587676232
 2022;Restaurants and hotels;7,54738059244913
 2022;Transport;11,480552923478713
@@ -91,7 +91,7 @@ Year;Category;Inflation_Rate_YoY
 2023;Furniture, furnishings and household equipment;6,485410636333133
 2023;Health;2,9878020459471837
 2023;Housing, water, electricity, gas and other fuels;5,062639122697441
-2023;Miscellaneous goods and services;6,509494210048717
+2023;Other goods and services;6,509494210048717
 2023;Recreation and culture;5,689650732943238
 2023;Restaurants and hotels;8,1853901839811
 2023;Transport;3,1353445222443663
@@ -103,7 +103,7 @@ Year;Category;Inflation_Rate_YoY
 2024;Furniture, furnishings and household equipment;0,305733016050926
 2024;Health;2,781752585659079
 2024;Housing, water, electricity, gas and other fuels;1,22246710794493
-2024;Miscellaneous goods and services;6,382590048947965
+2024;Other goods and services;6,382590048947965
 2024;Recreation and culture;1,843139400449937
 2024;Restaurants and hotels;6,196681290224458
 2024;Transport;0,9128388741804688
@@ -115,7 +115,7 @@ Year;Category;Inflation_Rate_YoY
 2025;Furniture, furnishings and household equipment;-0,012204845197172354
 2025;Health;2,8301892826873822
 2025;Housing, water, electricity, gas and other fuels;1,3585321425492163
-2025;Miscellaneous goods and services;5,658470342830941
+2025;Other goods and services;5,658470342830941
 2025;Recreation and culture;1,322007542341656
 2025;Restaurants and hotels;3,81340159962593
 2025;Transport;1,9155601537703124
@@ -127,7 +127,7 @@ Year;Category;Inflation_Rate_YoY
 2026;Furniture, furnishings and household equipment;0,06972992412968711
 2026;Health;3,4009449205826554
 2026;Housing, water, electricity, gas and other fuels;1,6088478040095024
-2026;Miscellaneous goods and services;4,221630632189015
+2026;Other goods and services;4,221630632189015
 2026;Recreation and culture;1,6677575162670473
 2026;Restaurants and hotels;3,0970141988819084
 2026;Transport;6,687812845019812

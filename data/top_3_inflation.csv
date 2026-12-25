@@ -1,7 +1,7 @@
 Year;Category;Inflation_Rate_YoY
 2016;Alcoholic beverages and tobacco;2,2488290780344014
 2016;Restaurants and hotels;2,2445869175857704
-2016;Miscellaneous goods and services;2,190385011067499
+2016;Other goods and services;2,190385011067499
 2017;Transport;2,891258740257537
 2017;Food and non-alcoholic beverages;2,78099612585823
 2017;Alcoholic beverages and tobacco;2,425991433699326
@@ -10,12 +10,12 @@ Year;Category;Inflation_Rate_YoY
 2018;Food and non-alcoholic beverages;2,287581919271792
 2019;Restaurants and hotels;2,6173953432448696
 2019;Alcoholic beverages and tobacco;2,5094076928007043
-2019;Miscellaneous goods and services;2,2184460906919408
-2020;Miscellaneous goods and services;2,5904083429999782
+2019;Other goods and services;2,2184460906919408
+2020;Other goods and services;2,5904083429999782
 2020;Food and non-alcoholic beverages;2,106538500816931
 2020;Restaurants and hotels;2,0879285000280743
 2021;Transport;7,704311100975232
-2021;Miscellaneous goods and services;3,7987264050967693
+2021;Other goods and services;3,7987264050967693
 2021;Alcoholic beverages and tobacco;3,5560774234106662
 2022;Food and non-alcoholic beverages;12,53363335892827
 2022;Transport;11,480552923478713
@@ -23,12 +23,12 @@ Year;Category;Inflation_Rate_YoY
 2023;Food and non-alcoholic beverages;12,545725131764767
 2023;Alcoholic beverages and tobacco;8,602103485871593
 2023;Restaurants and hotels;8,1853901839811
-2024;Miscellaneous goods and services;6,382590048947965
+2024;Other goods and services;6,382590048947965
 2024;Restaurants and hotels;6,196681290224458
 2024;Education;4,911343647348043
-2025;Miscellaneous goods and services;5,658470342830941
+2025;Other goods and services;5,658470342830941
 2025;Education;4,878370858273051
 2025;Restaurants and hotels;3,81340159962593
 2026;Transport;6,687812845019812
 2026;Education;4,4653040660631
-2026;Miscellaneous goods and services;4,221630632189015
+2026;Other goods and services;4,221630632189015
