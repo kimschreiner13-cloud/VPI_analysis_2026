@@ -378,9 +378,9 @@ evs_weights = pd.DataFrame({
 #2. Defining three consumer profiles
 #------------------------------------
 '''
-1. Average household: Uses the official EVS weights that I already created in step 1.
-2. Food-focused household: Spends a larger proportion of its budget on food, for example because its a low income household in which food accounts for a larger proportion of the available budget
-3. Mobility-focused household: Spends a larger proportion of its budget on transport and mobility., for example because it is a household with high commuting costs, its own car and a long jouney to work
+1. Average household: EVS 2023 weights from 2023 (benchmark, sum = 100.00%)
+2. Food-focused household: Lower-income household where necessities take a larger share — higher food (25%) and slightly higher housing (39%), compensated by realistic cuts in discretionary categories (restaurants, recreation, transport, furniture, clothing)
+3. Mobility-focused household: Long-distance commuter trading lower rural housing costs (31%) for substantially higher transport spending (26%), with moderate reductions in discretionary spending
 '''
 consumer_profiles = pd.DataFrame({
     "Category": evs_weights["Kategorie"],
@@ -388,13 +388,13 @@ consumer_profiles = pd.DataFrame({
     "Average household": evs_weights["Gewicht"],
 
     "Food-focused household": [
-        30.00, 1.97, 3.70, 30.00, 4.50, 3.20,
-        5.00, 4.70, 8.60, 0.90, 6.80, 0.63
+        25.00, 2.00, 3.00, 39.00, 3.20, 3.00,
+        6.80, 4.70, 5.20, 0.90, 4.20, 3.00
     ],
 
     "Mobility-focused household": [
-        10.00, 1.97, 3.00, 30.00, 3.50, 3.00,
-        30.00, 4.00, 6.00, 0.90, 5.00, 2.63
+        11.50, 1.80, 3.20, 31.00, 3.80, 3.00,
+        26.00, 4.20, 6.20, 0.90, 5.20, 3.20
     ]
 })
 
@@ -455,17 +455,17 @@ print(personal_inflation_profiles)
 
 '''
     Year  Average household  Food-focused household  Mobility-focused household
-0   2016           0.359633                0.498398                    0.079822
-1   2017           1.517459                1.705069                    1.799125
-2   2018           1.715713                1.728938                    2.017429
-3   2019           1.441461                1.358649                    1.401710
-4   2020           0.541037                0.907326                   -0.045984
-5   2021           2.760689                2.530124                    3.753136
-6   2022           7.175246                7.971371                    8.032577
-7   2023           5.871807                7.273703                    5.283631
-8   2024           1.948292                1.936278                    1.714996
-9   2025           1.841708                1.882061                    1.848295
-10  2026           2.305342                1.747109                    3.209374
+0   2016           0.359633                0.395714                    0.145403
+1   2017           1.517459                1.622267                    1.742091
+2   2018           1.715713                1.745148                    1.950190
+3   2019           1.441461                1.428567                    1.405788
+4   2020           0.541037                0.876532                    0.096140
+5   2021           2.760689                2.541002                    3.544977
+6   2022           7.175246                7.790231                    7.888508
+7   2023           5.871807                6.792355                    5.474961
+8   2024           1.948292                1.862766                    1.770616
+9   2025           1.841708                1.889739                    1.861152
+10  2026           2.305342                1.922113                    3.000885
 '''
 
 #===========================

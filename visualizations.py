@@ -314,7 +314,7 @@ def create_personal_inflation_fig(df):       #Input: personal_inflation_profiles
             )
         )
 
-    #Add a subtle dotted 0% line so negative inflation (e.g. Mobility in 2020) stands out
+    #Add a subtle dotted 0% reference line
     fig.add_hline(y=0, line_dash="dot", line_color="gray")
     fig.update_layout(
         title="Personal Annual Inflation by Household Profile (2016–2026)",
@@ -323,6 +323,30 @@ def create_personal_inflation_fig(df):       #Input: personal_inflation_profiles
         hovermode="closest",
         template="plotly_white",
         legend_title_text="Household Profile",
+    )
+    return fig
+
+#Creates a compact heatmap showing expenditure weights (%) per category and household (for the report)
+def create_profile_weights_heatmap(df):      #Input: consumer_profiles.csv
+    #Sort descending by Average household so the largest budget items appear at the top
+    work = df.sort_values("Average household", ascending=False).set_index("Category")
+
+    fig = px.imshow(
+        work,
+        color_continuous_scale="Blues",
+        aspect="auto",
+        title="Expenditure Weights by Household Profile (EVS 2023)",
+        labels={"x": "", "y": "", "color": "Share (%)"},
+    )
+    #Show exact percentage in every cell and place profile names along the top like a table
+    fig.update_traces(
+        texttemplate="%{z:.2f}%",
+        hovertemplate="<b>%{x}</b><br>%{y}: %{z:.2f}%<extra></extra>",
+    )
+    fig.update_layout(
+        xaxis=dict(side="top"),
+        template="plotly_white",
+        height=560,
     )
     return fig
 
@@ -343,7 +367,12 @@ if __name__ == "__main__":
     fig_rq2_top3 = create_top_inflation_fig(top3_df)
     fig_rq2_top3.show()
 
-    #RQ3: Personal annual inflation comparison across the three household profiles
+    #RQ3a: Personal annual inflation comparison across the three household profiles
     personal_df = load_data("personal_inflation_profiles.csv")
     fig_rq3_inflation = create_personal_inflation_fig(personal_df)
     fig_rq3_inflation.show()
+
+    #RQ3b: Heatmap of expenditure weights (%) per category and household profile
+    weights_df = load_data("consumer_profiles.csv")
+    fig_rq3_heatmap = create_profile_weights_heatmap(weights_df)
+    fig_rq3_heatmap.show()
