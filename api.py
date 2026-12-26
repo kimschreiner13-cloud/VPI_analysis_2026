@@ -1,58 +1,73 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 import requests
-import pandas as pd
 
-load_dotenv()
-USERNAME = os.getenv("GENESIS_USERNAME")
-PASSWORD = os.getenv("GENESIS_PASSWORD")
 BASE_URL = "https://genesis.destatis.de/genesisWS/rest/2020/"
-
-#HTTP-header with access data and Content-Type
-headers = {
-    "Content-Type":"application/x-www-form-urlencoded",
-    "username":USERNAME,
-    "password": PASSWORD
-}
-
-print("Benutzername vorhanden:", USERNAME is not None)
-print("Passwort vorhanden:", PASSWORD is not None)
+RAW_FILE = Path(__file__).resolve().parent / "data" / "vpi_raw.csv"
 
 #Name of the last created background task (see commented code at the bottom)
 result_name = "61111-0004_500330341"
 
-#Call the result from the background task
-result_data = {
-    "name": result_name,
-    "area": "all",
-    "language": "de"
-}
 
-result_response = requests.post(
-    BASE_URL + "data/result", #API-endpoint to call a result
-    headers=headers,
-    data=result_data
-)
+def fetch_raw_data():
+    #Only call the API if the raw data file (vpi_raw.csv) is not cached yet
+    if RAW_FILE.exists():
+        print(f"Cached raw data already exists: {RAW_FILE}")
+        return
 
-print("HTTP Status Code:", result_response.status_code) #HTTP status of the request
-result_response.raise_for_status()
-result_json = result_response.json()
+    load_dotenv()
+    username = os.getenv("GENESIS_USERNAME")
+    password = os.getenv("GENESIS_PASSWORD")
 
-print("\nAPI Status:")
-print(result_json.get("Status")) #status included in the API response
+    #Stop early if credentials are missing in .env
+    if not username or not password:
+        raise ValueError("Missing GENESIS_USERNAME or GENESIS_PASSWORD in .env")
 
-#Read data from the API-response
-api_object = result_json.get("Object")
+    #HTTP-header with access data and Content-Type
+    headers = {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "username": username,
+        "password": password,
+    }
 
-if isinstance(api_object, dict):
+    #Call the result from the background task
+    result_data = {
+        "name": result_name,
+        "area": "all",
+        "language": "de",
+    }
 
-    csv_data = api_object.get("Content")
+    result_response = requests.post(
+        BASE_URL + "data/result", #API-endpoint to call a result
+        headers=headers,
+        data=result_data,
+        timeout=30,
+    )
 
-    #Save CSV-file
-    with open("data/vpi_raw.csv", "w", encoding="utf-8") as file:
-        file.write(csv_data)
+    print("HTTP Status Code:", result_response.status_code) #HTTP status of the request
+    result_response.raise_for_status()
+    result_json = result_response.json()
 
+    print("\nAPI Status:")
+    print(result_json.get("Status")) #status included in the API response
+
+    #Read data from the API-response
+    api_object = result_json.get("Object")
+    csv_data = api_object.get("Content") if isinstance(api_object, dict) else None
+
+    #Only save the CSV if valid content was returned
+    if isinstance(csv_data, str) and csv_data.strip():
+        RAW_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with open(RAW_FILE, "w", encoding="utf-8") as file:
+            file.write(csv_data)
         print("Raw data successfully saved.")
+    else:
+        raise RuntimeError(f"No CSV content in API response. Status: {result_json.get('Status')}")
+
+
+if __name__ == "__main__":
+    fetch_raw_data()
 
 '''
 #Request call

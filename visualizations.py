@@ -1,10 +1,6 @@
-#Circle-Packing-Visualisierung
-#Zeitreihenanalyse
-#Persönlicher Inflationsrechner
-
-from pathlib import Path
+from pathlib import Path #finds and manages file paths
 import textwrap
-import numpy as np
+import numpy as np #performs mathematical calculations
 import pandas as pd
 import plotly.colors as pc
 import plotly.express as px
@@ -46,7 +42,7 @@ def create_cpi_timeseries_fig(
 
     #Creates the interactive line chart with plotly.express
     fig = px.line(
-        filtered,             #Uses the filtered data as the data source
+        filtered,             #Uses the filtered data
         x="Month",           
         y="CPI",              
         color="Category",     #Draws a separate line in its own color for each category
@@ -131,19 +127,19 @@ def create_circle_packing_fig(
     #Keep only Category and the value column, dropping missing rows
     work = df[["Category", value_col]].dropna().copy()
     #Circle area is proportional to |value|, so radius scales with sqrt(|value|)
-    work["radius"] = np.sqrt(work[value_col].abs().clip(lower=1.0))
+    work["radius"] = np.sqrt(work[value_col].abs().clip(lower=1.0)) #.abs: also negative price changes get a positive circle area
     #Sort largest-first so big circles sit in the middle and smaller ones fill gaps
     work = work.sort_values("radius", ascending=False).reset_index(drop=True)
 
     #Diverging color scale: blue (price drop) -> light gray (0%) -> yellow -> orange -> red (highest rise)
     v_min, v_max = float(work[value_col].min()), float(work[value_col].max())
     if v_min < 0 < v_max:
-        z = -v_min / (v_max - v_min)         #Normalized position of 0% inside [v_min, v_max]
+        z = -v_min / (v_max - v_min)         #Normalized position of 0% inside [v_min, v_max] because there is an asymmetric value range (not correct to simply set z=0,5)
         colorscale = [
             [0.0, "#2563eb"],                #Lowest (negative) value -> blue
             [z, "#f3f4f6"],                  #0% -> light gray
-            [z + 0.35 * (1 - z), "#fde68a"], #Low-moderate increase -> yellow
-            [z + 0.65 * (1 - z), "#fb923c"], #Elevated increase -> orange
+            [z + 0.35 * (1 - z), "#fde68a"], #Low-moderate increase -> yellow, 0.35 manually selected design parameter
+            [z + 0.65 * (1 - z), "#fb923c"], #Elevated increase -> orange, 0.65 manually selected design parameter
             [1.0, "#dc2626"],                #Highest increase -> red
         ]
     else:
@@ -243,7 +239,7 @@ def create_top_inflation_fig(
         work = work[work["Year"].isin(years)]
     #Assign Rank 1, 2, 3, ... within each year and keep only the requested top_n
     work["Rank"] = work.groupby("Year").cumcount() + 1
-    work = work[work["Rank"] <= top_n]
+    work = work[work["Rank"] <= top_n] #takes only the top 3
 
     #Places the top_n bars evenly side by side and centered over each year tick
     width = min(0.6, 0.78 / top_n)
@@ -280,7 +276,57 @@ def create_top_inflation_fig(
     )
     return fig
 
-#Runs only when this file is executed directly (not when imported)
+#=============================================================================
+#RQ3: How does individual consumption behaviour influence personal inflation?
+#=============================================================================
+PROFILE_COLORS = {
+    "Average household": "#4b5563",           
+    "Food-focused household": "#ea580c",      
+    "Mobility-focused household": "#2563eb",  
+}
+
+#Creates a line chart comparing annual personal inflation across the three household profiles (for the report)
+def create_personal_inflation_fig(df):       #Input: personal_inflation_profiles.csv
+    profiles = [col for col in df.columns if col != "Year"]
+
+    fig = go.Figure()
+    for profile in profiles:
+        #Average household with a dashed line so it reads clearly as the benchmark
+        line_style = dict(
+            color=PROFILE_COLORS.get(profile, "#6b7280"),
+            width=2.8,
+            dash="dash" if profile == "Average household" else "solid", #emphazise the average household
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=df["Year"],
+                y=df[profile],
+                mode="lines+markers",
+                name=profile,
+                line=line_style,
+                marker=dict(size=7),
+                hovertemplate=(
+                    "<b>%{fullData.name}</b><br>"
+                    "Year: %{x}<br>"
+                    "Personal Inflation: %{y:+.2f}%"
+                    "<extra></extra>"
+                ),
+            )
+        )
+
+    #Add a subtle dotted 0% line so negative inflation (e.g. Mobility in 2020) stands out
+    fig.add_hline(y=0, line_dash="dot", line_color="gray")
+    fig.update_layout(
+        title="Personal Annual Inflation by Household Profile (2016–2026)",
+        xaxis=dict(title="Year", tickmode="array", tickvals=sorted(df["Year"].unique())),
+        yaxis_title="Weighted YoY Inflation Rate (%)",
+        hovermode="closest",
+        template="plotly_white",
+        legend_title_text="Household Profile",
+    )
+    return fig
+
+#Runs only when this file is executed directly
 if __name__ == "__main__":
     #RQ1: Monthly CPI time series for all 12 categories (2016–2026)
     monthly_df = load_data("monthly_inflation.csv", parse_dates=["Month"], sort_by=["Category", "Month"])
@@ -296,3 +342,8 @@ if __name__ == "__main__":
     top3_df = load_data("top_3_inflation.csv")
     fig_rq2_top3 = create_top_inflation_fig(top3_df)
     fig_rq2_top3.show()
+
+    #RQ3: Personal annual inflation comparison across the three household profiles
+    personal_df = load_data("personal_inflation_profiles.csv")
+    fig_rq3_inflation = create_personal_inflation_fig(personal_df)
+    fig_rq3_inflation.show()
